@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-Electric & Off-Grid Archive</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    .card { border: 1px solid #ccc; border-radius: 8px; padding: 1.25rem; margin-bottom: 1.5rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .source-box { background: #f7f7f7; padding: 1rem; border-radius: 6px; font-family: Georgia, serif; }
+    @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Pre-Electric & Off-Grid Archive</h1>
+  <div id="guides">Loading guide from Supabase...</div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // Replace these two placeholders with your actual values if testing locally,
+    // or inject them via your build/vibe-coding setup.
+    const SUPABASE_URL = window.__SUPABASE_URL__ || "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = window.__SUPABASE_ANON_KEY__ || "YOUR_SUPABASE_ANON_KEY";
+
+    const container = document.getElementById("guides");
+
+    if (SUPABASE_URL.startsWith("http") && !SUPABASE_ANON_KEY.startsWith("YOUR_")) {
+      const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const { data, error } = await supabase.from("guides").select("*");
+
+      if (error) {
+        container.textContent = "Error loading guides: " + error.message;
+      } else if (!data || data.length === 0) {
+        container.textContent = "No rows returned from public.guides (check table rows or Supabase Row Level Security read policy).";
+      } else {
+        container.innerHTML = data.map((row) => `
+          <article class="card">
+            <h2>${row.title}</h2>
+            <p><strong>Category:</strong> ${row.category} | <strong>Source:</strong> ${row.source_book} (${row.source_year ?? "n.d."})</p>
+            <div class="grid">
+              <div>
+                <h3>Modern Summary & Steps</h3>
+                <p>${row.modern_summary}</p>
+                <p>${row.modern_steps}</p>
+              </div>
+              <div class="source-box">
+                <h3>Original Archival Quote</h3>
+                <blockquote>"${row.original_quote}"</blockquote>
+              </div>
+            </div>
+          </article>
+        `).join("");
+      }
+    } else {
+      container.innerHTML = "<p><strong>Next step:</strong> Replace <code>YOUR_SUPABASE_URL</code> and <code>YOUR_SUPABASE_ANON_KEY</code> in <code>index.html</code> (or wire them via your Gemini vibe-coded build) to query <code>public.guides</code>.</p>";
+    }
+  </script>
+</body>
+</html>
